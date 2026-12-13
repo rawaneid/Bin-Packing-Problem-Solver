@@ -1,0 +1,6 @@
+instance,items,lower_bound,FFD,GA_bins,GA_fitness,GA_time,MA_bins,MA_fitness,MA_time
+instance_01,8,5,5,5,0.784,0.28,5,0.784,3.51
+instance_02,10,6,6,6,0.7882,0.3,6,0.7882,4.33
+instance_03,12,5,5,5,0.872,0.32,5,0.872,4.4
+instance_04,7,5,5,5,0.78,0.27,5,0.78,3.35
+instance_05,15,7,7,7,0.8825,0.39,7,0.8825,5.74
