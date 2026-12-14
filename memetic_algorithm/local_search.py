@@ -1,8 +1,11 @@
 
 import random
 
-from chromosome import decode_chromosome
-from fitness import calculate_fitness
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "genetic_algorithm"))
+from genetic_algorithm import decode_chromosome, calculate_fitness
 
 
 def local_search(chromosome, items, capacity, max_attempts=50):
