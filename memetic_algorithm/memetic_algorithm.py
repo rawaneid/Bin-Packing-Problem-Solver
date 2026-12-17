@@ -23,13 +23,7 @@ def lower_bound(items, capacity):
 def run_memetic_algorithm(items, capacity, pop_size=50, generations=100, mutation_rate=0.15,
                           tournament_size=3, elite_count=2, use_local_search=True, ls_attempts=20,
                           survivors="generational", patience=None, seed=None):
-    """
-    MA = GA + local search on every child (use_local_search=False gives the plain GA).
-
-    survivors : "generational" (elites + children)   or
-                "mu_plus_lambda" (parents and children compete, the best pop_size survive)
-    patience  : stop early after this many generations without improvement (None = never)
-    """
+ 
     if seed is not None:
         random.seed(seed)
     start = time.perf_counter()
