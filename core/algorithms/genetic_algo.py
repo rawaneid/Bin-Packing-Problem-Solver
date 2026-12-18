@@ -35,7 +35,7 @@ def run(items, capacity, params):
         items=list(items), capacity=capacity,
         pop_size=int(p["pop_size"]), generations=int(p["generations"]),
         mutation_rate=float(p["mutation_rate"]), tournament_size=int(p["tournament_size"]),
-        elite_count=int(p["elite_count"]), survivors=p["survivors"],
+        elite_count=int(p["elite_count"]),
         patience=None if p["patience"] is None else int(p["patience"]),
         seed=None if p["seed"] is None else int(p["seed"]),
     )
