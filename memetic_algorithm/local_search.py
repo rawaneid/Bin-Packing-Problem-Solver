@@ -1,6 +1,5 @@
 
 import random
-
 import os
 import sys
 
@@ -9,13 +8,7 @@ from genetic_algorithm import decode_chromosome, calculate_fitness
 
 
 def local_search(chromosome, items, capacity, max_attempts=50):
-    """
-    Improve a chromosome using Swap-based Local Search.
-
-    A swap is accepted only if it improves Falkenauer fitness.
-    Higher fitness is better.
-    """
-
+   
     current = chromosome.copy()
 
     # Decode and evaluate the initial solution
