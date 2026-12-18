@@ -106,7 +106,14 @@ def insertion_mutation(chromosome, rate):
 def elites(population, fitnesses, count):
     order = sorted(range(len(population)), key=lambda i: fitnesses[i], reverse=True)
     return [population[i][:] for i in order[:count]]
-
+   
+# makes one child: pick 2 parents, mix them, maybe mutate
+def make_child(population, fitnesses, tournament_size, mutation_rate):
+    parent1 = tournament(population, fitnesses, tournament_size)
+    parent2 = tournament(population, fitnesses, tournament_size)
+    child = order_crossover(parent1, parent2)
+    child = insertion_mutation(child, mutation_rate)
+    return child
 
 # evaluation: decode a chromosome then score it
 def evaluate(chromosome, items, capacity):
@@ -127,26 +134,6 @@ def run_genetic_algorithm(items, capacity, pop_size=50, generations=200, mutatio
         random.seed(seed)
     start = time.perf_counter()
 
-    # makes one child
-    def make_child(population, fitnesses):
-
-        parent1 = tournament(
-            population,
-            fitnesses,
-            tournament_size
-        )
-
-        parent2 = tournament(
-            population,
-            fitnesses,
-            tournament_size
-        )
-
-        child = order_crossover(parent1, parent2)
-
-        child = insertion_mutation(child, mutation_rate)
-
-        return child
 
     # start with 50 random packing orders
     population = initial_population(len(items), pop_size)
@@ -178,7 +165,7 @@ def run_genetic_algorithm(items, capacity, pop_size=50, generations=200, mutatio
             break
 
         # make 50 children from the current population
-        children = [make_child(population, fitnesses) for _ in range(pop_size)]
+        children = [make_child(population, fitnesses, tournament_size, mutation_rate) for _ in range(pop_size)]
         child_fitnesses = [evaluate(c, items, capacity)[0] for c in children]
         keep = elite_count
         
