@@ -1,18 +1,25 @@
+
+# 1. IMPORT LIBRARIES
 import ast
 import csv
 import os
 import statistics
+import sys
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from memetic_algorithm import run_memetic_algorithm, lower_bound
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "genetic_algorithm"))
 
+from genetic_algorithm import lower_bound
+    
+#Define project paths 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 RESULTS = os.path.join(HERE, "results")
 
 
+#Load dataset instances
 def load_instances(size):
     """size = 'small', 'medium' or 'large'."""
     with open(f"{DATA}/{size}_instances.csv", newline="") as f:
@@ -20,6 +27,7 @@ def load_instances(size):
                  "items": ast.literal_eval(r["items"])} for r in csv.DictReader(f)]
 
 
+# FIRST FIT DECREASING BASELINE
 def first_fit_decreasing(items, capacity):
     """Baseline: biggest item first, each into the first bin where it fits. Returns #bins."""
     free = []
@@ -33,6 +41,7 @@ def first_fit_decreasing(items, capacity):
     return len(free)
 
 
+# Run multiple experiments and average results
 def run_many(instance, n_runs=5, **params):
     """Run the algorithm n_runs times (seeds 0, 1, 2, ...) and average the results."""
     runs = [run_memetic_algorithm(instance["items"], instance["capacity"], seed=s, **params)
@@ -46,6 +55,7 @@ def run_many(instance, n_runs=5, **params):
             "history": [statistics.mean(h) for h in zip(*histories)]}
 
 
+#Compare LOWER BOUND, FFD, GA, AND MA
 def compare(instances, n_runs=5, **params):
     """Table: lower bound, FFD, GA and MA on every instance. Also returns the convergence curves."""
     rows, curves = [], {}
@@ -61,11 +71,9 @@ def compare(instances, n_runs=5, **params):
     return pd.DataFrame(rows), curves
 
 
+# Study the effects of changing algorithm parameters (by changing ONE parameter and keep the rest fixed)
 def study(instance, param, values, n_runs=5, algorithms=(("GA", False), ("MA", True)), **fixed):
-    """
-    Change ONE parameter (e.g. 'pop_size', 'selection', 'crossover') and keep the rest fixed.
-    Runs it for the GA and for the MA. Returns a table and the convergence curves.
-    """
+    
     rows, curves = [], {}
     for name, use_ls in algorithms:
         for value in values:
@@ -77,6 +85,7 @@ def study(instance, param, values, n_runs=5, algorithms=(("GA", False), ("MA", T
     return pd.DataFrame(rows), curves
 
 
+#Generate and save experiment reports and convergence plots
 def report(df=None, curves=None, name="result", title=""):
     """Save the table to results/<name>.csv and the convergence plot to results/<name>.png."""
     os.makedirs(RESULTS, exist_ok=True)
@@ -95,6 +104,7 @@ def report(df=None, curves=None, name="result", title=""):
     return df
 
 
+# Generate and save grouped bar charts
 def bars(df, x, columns, name, title, ylabel):
     """Grouped bar chart of some columns of a table, saved to results/<name>.png."""
     os.makedirs(RESULTS, exist_ok=True)
