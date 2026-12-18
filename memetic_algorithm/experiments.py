@@ -1,5 +1,4 @@
 
-# 1. IMPORT LIBRARIES
 import ast
 import csv
 import os
