@@ -2,17 +2,17 @@
 import time
 
 from ..result import build_result
-from .base import AlgorithmSpec, ParamSpec
+from backtracking.solver import backtracking as _solver
+
+from .base import AlgorithmSpec, ParamSpec, default_of
 
 KEY, LABEL = "backtracking", "Backtracking"
 
 
 def run(items, capacity, params):
-    from backtracking.solver import backtracking  # lazy: keeps `import core` light
-
     stats = {}
     start = time.perf_counter()
-    bins = backtracking(
+    bins = _solver(
         list(items), capacity,
         time_limit=params["time_limit"],
         stats=stats,
@@ -40,9 +40,9 @@ SPEC = AlgorithmSpec(
     description=("Exact search: places items one by one, tries every bin that fits (or opens a new one) and "
                  "backtracks. Pruning cuts branches that cannot beat the best solution found."),
     params=(
-        ParamSpec("use_pruning", "Use pruning", "bool", True,
+        ParamSpec("use_pruning", "Use pruning", "bool", default_of(_solver, "use_pruning"),
                   help="Sort items in decreasing order and cut branches using the best solution and the lower bound."),
-        ParamSpec("improved", "Improved pruning", "bool", True, depends_on=("use_pruning", True),
+        ParamSpec("improved", "Improved pruning", "bool", default_of(_solver, "improved"), depends_on=("use_pruning", True),
                   help="Exact-fit rule, stronger L2 lower bound and best-first bin ordering. Needs pruning."),
         ParamSpec("time_limit", "Time limit (seconds)", "optional_float", 10.0, min=0.1, max=3600.0, step=1.0,
                   toggle_label="Limit the running time", on_value=10.0,

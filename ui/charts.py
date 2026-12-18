@@ -3,12 +3,10 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.ticker import MaxNLocator
 
 from .theme import ACCENT, ACCENT_LIGHT, ALGO_COLORS, BORDER, GOOD, MUTED, PANEL, TEXT, WARN
 
-_ITEM = LinearSegmentedColormap.from_list("pl_items", ["#1D4ED8", "#3B82F6", "#93C5FD"])
-FREE = "#1A2744"
 
 
 def _style(fig, *axes):
@@ -33,74 +31,22 @@ def _legend(ax, **kw):
         t.set_color(TEXT)
 
 
-def bins_chart(result, first=0, count=25):
-    """One row per bin, one block per item (larger item = lighter blue), free capacity hatched."""
-    cap, shown = result.capacity, result.bins[first:first + count]
-    fig, ax = plt.subplots(figsize=(10, max(2.2, .46 * len(shown) + 1.1)))
-    _style(fig, ax)
-    ax.grid(False)
-    for row, content in enumerate(shown):
-        y, left = len(shown) - 1 - row, 0
-        for size in content:
-            color = _ITEM(min(size / cap, 1.0))
-            ax.barh(y, size, left=left, height=.72, color=color, edgecolor=PANEL, linewidth=1.4)
-            if size / cap > .035:
-                ax.text(left + size / 2, y, str(size), ha="center", va="center", fontsize=8,
-                        color="#0B1220" if size / cap > .45 else "#FFFFFF", fontweight="bold")
-            left += size
-        free = cap - left
-        if free > 0:
-            ax.barh(y, free, left=left, height=.72, color=FREE, edgecolor=BORDER, hatch="///", linewidth=.5)
-            if free / cap > .1:
-                ax.text(left + free / 2, y, f"free {free}", ha="center", va="center", fontsize=7.5, color=MUTED)
-        ax.text(cap * 1.012, y, f"{left}/{cap}  {left / cap * 100:.0f}%", va="center", fontsize=8, color=MUTED)
-    ax.set_yticks(range(len(shown)))
-    ax.set_yticklabels([f"Bin {first + len(shown) - i}" for i in range(len(shown))], fontsize=8.5, color=TEXT)
-    ax.set_xlim(0, cap * 1.17)
-    ax.set_ylim(-.6, len(shown) - .4)
-    ax.axvline(cap, color=ACCENT_LIGHT, linewidth=1.3)
-    ax.set_xlabel(f"Capacity used (bin capacity = {cap})")
-    ax.spines["left"].set_visible(False)
-    ax.tick_params(axis="y", length=0)
-    fig.tight_layout()
-    return fig
-
-
-def capacity_chart(result):
-    """Used vs remaining capacity of every bin."""
-    n, cap = result.num_bins, result.capacity
-    used = result.loads
-    fig, ax = plt.subplots(figsize=(10, 3.4))
-    _style(fig, ax)
-    xs = range(1, n + 1)
-    ax.bar(xs, used, color=ACCENT, width=.78, label="Used")
-    ax.bar(xs, [cap - u for u in used], bottom=used, color=FREE, edgecolor=BORDER, linewidth=.5, width=.78, label="Remaining")
-    ax.axhline(cap, color=ACCENT_LIGHT, linewidth=1.2, linestyle="--")
-    ax.set_xlabel("Bin")
-    ax.set_ylabel("Capacity")
-    ax.set_ylim(0, cap * 1.08)
-    if n > 40:
-        ax.set_xticks(range(0, n + 1, max(1, n // 12)))
-    else:
-        ax.set_xticks(list(xs))
-    _legend(ax, loc="lower right", ncol=2)
-    fig.tight_layout()
-    return fig
-
-
 def convergence_chart(results):
     fig, ax = plt.subplots(figsize=(9, 3.6))
     _style(fig, ax)
     drawn = 0
     for r in results:
         if r.history:
-            ax.plot(range(len(r.history)), r.history, label=r.label, color=ALGO_COLORS.get(r.algorithm, ACCENT), linewidth=2.2)
+            # same as the GA team's convergence graph: best fitness is a step function of the generation
+            ax.step(range(len(r.history)), r.history, where="post", label=r.label,
+                    color=ALGO_COLORS.get(r.algorithm, ACCENT), linewidth=2.2)
             drawn += 1
     if not drawn:
         plt.close(fig)
         return None
     ax.set_xlabel("Generation")
-    ax.set_ylabel("Best fitness (Falkenauer, k=2)")
+    ax.set_ylabel("Best fitness")
+    ax.set_title("Convergence graph", loc="left", fontsize=10, fontweight="bold", color=TEXT)
     _legend(ax, loc="lower right")
     fig.tight_layout()
     return fig
@@ -124,12 +70,17 @@ def comparison_chart(results):
     for i, r in enumerate(results):
         a2.text(i, r.time, f"{r.time:.3f}s", ha="center", va="bottom", color=TEXT, fontsize=9)
     a2.set_title("Execution time (s)", loc="left", fontsize=10, fontweight="bold", color=TEXT)
-    a3.bar(labels, [r.fitness for r in results], color=colors, width=.55)
-    for i, r in enumerate(results):
-        a3.text(i, r.fitness, f"{r.fitness:.4f}", ha="center", va="bottom", color=TEXT, fontsize=9)
-    lo = min(r.fitness for r in results)
-    a3.set_ylim(max(0, lo - .15), 1.0)
-    a3.set_title("Fitness (higher is better)", loc="left", fontsize=10, fontweight="bold", color=TEXT)
+    scored = [(l, c, r) for l, c, r in zip(labels, colors, results) if r.fitness is not None]
+    if scored:  # Backtracking is exact and has no fitness: it is simply not drawn here
+        a3.bar([l for l, _, _ in scored], [r.fitness for _, _, r in scored], color=[c for _, c, _ in scored], width=.55)
+        for i, (_, _, r) in enumerate(scored):
+            a3.text(i, r.fitness, f"{r.fitness:.4f}", ha="center", va="bottom", color=TEXT, fontsize=9)
+        lo = min(r.fitness for _, _, r in scored)
+        a3.set_ylim(max(0, lo - .15), 1.0)
+    else:
+        a3.text(.5, .5, "No fitness\n(exact algorithm)", ha="center", va="center", color=MUTED, transform=a3.transAxes)
+        a3.set_xticks([])
+    a3.set_title("Fitness (GA / MA, higher is better)", loc="left", fontsize=10, fontweight="bold", color=TEXT)
     fig.tight_layout()
     return fig
 
@@ -155,13 +106,20 @@ def benchmark_chart(df):
     fig, ax = plt.subplots(figsize=(10, 3.6))
     _style(fig, ax)
     width = .8 / max(1, len(pivot.columns))
-    palette = [ALGO_COLORS["backtracking"], ALGO_COLORS["genetic"], ALGO_COLORS["memetic"]]
+    by_label = {"Backtracking": ALGO_COLORS["backtracking"], "Genetic Algorithm": ALGO_COLORS["genetic"],
+                "Memetic Algorithm": ALGO_COLORS["memetic"]}
     for j, col in enumerate(pivot.columns):
-        ax.bar([i + j * width for i in range(len(pivot))], pivot[col], width=width * .92, label=col, color=palette[j % 3])
-    ax.scatter([i + width * (len(pivot.columns) - 1) / 2 for i in range(len(pivot))], lb, color=WARN, marker="_", s=420, linewidths=2, label="Lower bound", zorder=5)
-    ax.set_xticks([i + width * (len(pivot.columns) - 1) / 2 for i in range(len(pivot))])
+        ax.bar([i + j * width for i in range(len(pivot))], pivot[col], width=width * .92, label=col,
+               color=by_label.get(col, ACCENT))
+    ncol = len(pivot.columns)
+    for i, value in enumerate(lb):  # one dashed line per instance, across the whole group of bars
+        ax.hlines(value, i - width * .5, i + width * (ncol - .5), color=WARN, linestyle="--", linewidth=1.8, zorder=5,
+                  label="Lower bound" if i == 0 else None)
+    ax.set_xticks([i + width * (ncol - 1) / 2 for i in range(len(pivot))])
     ax.set_xticklabels([str(i).replace("instance_", "#") for i in pivot.index])
+    ax.set_ylim(0, max(pivot.max().max(), lb.max()) * 1.25)  # headroom for the legend
     ax.set_ylabel("Bins")
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
     _legend(ax, loc="upper left", ncol=4)
     fig.tight_layout()
     return fig

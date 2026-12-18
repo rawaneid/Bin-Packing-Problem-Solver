@@ -99,14 +99,3 @@ def utilization(bins, capacity) -> float:
     if not bins:
         return 0.0
     return sum(sum(content) for content in bins) / (len(bins) * capacity) * 100
-
-
-def falkenauer_fitness(bins, capacity) -> float:
-    """Falkenauer fitness with k = 2: mean over bins of (load / capacity)^2.
-
-    Same formula as memetic_algorithm/fitness.py (a test checks they agree). It is
-    used to score solutions from algorithms that do not compute a fitness themselves.
-    """
-    if not bins:
-        return 0.0
-    return sum((sum(content) / capacity) ** 2 for content in bins) / len(bins)

@@ -5,7 +5,6 @@ so importing `core` must never import an algorithm package.
 """
 from .problem import (  # noqa: F401
     best_lower_bound,
-    falkenauer_fitness,
     lower_bound,
     parse_items,
     utilization,

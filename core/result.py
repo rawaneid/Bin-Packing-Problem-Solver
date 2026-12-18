@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Optional
 
-from .problem import best_lower_bound, falkenauer_fitness, utilization, validate_solution
+from .problem import best_lower_bound, utilization, validate_solution
 
 
 @dataclass
@@ -26,8 +26,7 @@ class SolverResult:
     validation_errors: list
     status: str                         # "optimal" | "feasible" | "invalid"
     status_detail: str
-    fitness: Optional[float]            # Falkenauer fitness (k=2)
-    fitness_source: str                 # "algorithm" or "computed from the final solution"
+    fitness: Optional[float]            # the algorithm's own fitness (GA / MA only; None for Backtracking)
     history: Optional[list]             # best fitness per generation (GA / MA only)
     params: dict
     extras: dict = field(default_factory=dict)
@@ -82,10 +81,8 @@ def build_result(key, label, items, capacity, bins, elapsed, params, *, fitness=
     lb = best_lower_bound(items, capacity)
     num_bins = len(bins)
 
-    if fitness is None:
-        fitness, fitness_source = falkenauer_fitness(bins, capacity), "computed from the final solution"
-    else:
-        fitness_source = "algorithm"
+    # Fitness is only reported when the algorithm itself computed it (GA / MA). Backtracking is an exact
+    # search, so a fitness score is meaningless for it and the GUI does not invent one.
 
     if not valid:
         status, detail = "invalid", "The solution failed validation: " + " ".join(errors)
@@ -104,6 +101,6 @@ def build_result(key, label, items, capacity, bins, elapsed, params, *, fitness=
         algorithm=key, label=label, items=list(items), capacity=capacity,
         bins=[list(b) for b in bins], num_bins=num_bins, time=elapsed, lower_bound=lb,
         valid=valid, validation_errors=errors, status=status, status_detail=detail,
-        fitness=fitness, fitness_source=fitness_source, history=history,
+        fitness=fitness, history=history,
         params=dict(params), extras=extras or {},
     )

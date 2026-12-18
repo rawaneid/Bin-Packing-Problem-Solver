@@ -136,6 +136,8 @@ with solve_tab:
     if r:
         summary(r)
         show_bins(r, "solve")
+        if r.history:  # GA / MA: the convergence graph of this run
+            show(charts.convergence_chart([r]))
         table = pd.DataFrame(r.bin_rows())
         table["Items"] = table["Items"].apply(lambda xs: ", ".join(map(str, xs)))
         with st.expander("Bin details"):
@@ -154,7 +156,7 @@ with compare_tab:
         st.success(f"Fewest bins: {fewest} ({winners}).")
         frame = pd.DataFrame([{
             "Algorithm": r.label, "Bins": r.num_bins, "Lower bound": r.lower_bound, "Time (s)": round(r.time, 4),
-            "Fitness": round(r.fitness, 4), "Average fill %": round(r.utilization, 1),
+            "Fitness": None if r.fitness is None else round(r.fitness, 4), "Average fill %": round(r.utilization, 1),
             "Result": r.status.capitalize()} for r in results])
         st.dataframe(frame, hide_index=True)
         st.download_button("Download comparison (CSV)", frame.to_csv(index=False), "comparison.csv", "text/csv")
