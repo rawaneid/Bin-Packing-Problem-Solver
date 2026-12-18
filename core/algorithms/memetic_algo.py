@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..loaders import load_flat_module
 from ..result import build_result
-from .base import AlgorithmSpec, ParamSpec
+from .base import AlgorithmSpec, ParamSpec, default_of
 
 KEY, LABEL = "memetic", "Memetic Algorithm"
 FOLDER = Path(__file__).resolve().parents[2] / "memetic_algorithm"
@@ -20,6 +20,10 @@ def _ma():
     if _module is None:
         _module = load_flat_module(FOLDER, "memetic_algorithm")
     return _module
+
+
+def _d(name):
+    return default_of(_ma().run_memetic_algorithm, name)
 
 
 def run(items, capacity, params):
@@ -57,20 +61,20 @@ SPEC = AlgorithmSpec(
     description=("Genetic Algorithm + local search: a permutation chromosome is decoded with Best Fit, scored with "
                  "Falkenauer fitness, and every child is improved by swap-based local search."),
     params=(
-        ParamSpec("pop_size", "Population Size", "int", 30, min=10, max=200, step=10),
-        ParamSpec("generations", "Generations", "int", 50, min=10, max=500, step=10),
-        ParamSpec("mutation_rate", "Mutation Rate", "float", 0.15, min=0.0, max=1.0, step=0.05),
-        ParamSpec("tournament_size", "Tournament Size", "int", 3, min=2, max=10,
-                  help="Used when Selection Method is 'tournament'."),
-        ParamSpec("elite_count", "Elite Count", "int", 2, min=1, max=10,
+        ParamSpec("pop_size", "Population Size", "int", _d("pop_size"), min=10, max=200, step=10),
+        ParamSpec("generations", "Generations", "int", _d("generations"), min=10, max=500, step=10),
+        ParamSpec("mutation_rate", "Mutation Rate", "float", _d("mutation_rate"), min=0.0, max=1.0, step=0.05),
+        ParamSpec("tournament_size", "Tournament Size", "int", _d("tournament_size"), min=2, max=10,
+                  help="Individuals compared in each tournament selection."),
+        ParamSpec("elite_count", "Elite Count", "int", _d("elite_count"), min=0, max=10,
                   help="Best individuals copied unchanged (generational survivors)."),
-        ParamSpec("ls_attempts", "Local Search Attempts", "int", 5, min=1, max=50,
+        ParamSpec("ls_attempts", "Local Search Attempts", "int", _d("ls_attempts"), min=1, max=50,
                   help="Random swaps tried on every child; a swap is kept only if fitness improves."),
-        ParamSpec("survivors", "Survivor Strategy", "choice", "generational", choices=("generational", "mu_plus_lambda")),
-        ParamSpec("patience", "Early stopping (generations)", "optional_int", None, min=1, max=500, step=1,
+        ParamSpec("survivors", "Survivor Strategy", "choice", _d("survivors"), choices=("generational", "mu_plus_lambda")),
+        ParamSpec("patience", "Early stopping (generations)", "optional_int", _d("patience"), min=1, max=500, step=1,
                   toggle_label="Stop early when there is no improvement", on_value=15,
                   help="Stop after this many generations without a better best fitness."),
-        ParamSpec("seed", "Random Seed", "optional_int", 42, min=0, max=999999, step=1,
+        ParamSpec("seed", "Random Seed", "optional_int", _d("seed"), min=0, max=999999, step=1,
                   toggle_label="Use a fixed random seed", on_value=42,
                   help="A fixed seed makes a run repeatable and comparisons fairer."),
     ),

@@ -2,6 +2,7 @@ import math
 import random
 import time
 
+# decoder: turns a chromosome (a permutation of item indices) into bins
 def decode_chromosome(chromosome, items, capacity):
    
     if capacity <= 0:
@@ -13,6 +14,7 @@ def decode_chromosome(chromosome, items, capacity):
     if sorted(chromosome) != list(range(len(items))):
         raise ValueError("Invalid chromosome permutation.")
 
+    # Best Fit packing
     bins = []
     remaining_capacity = []
 
@@ -47,7 +49,7 @@ def decode_chromosome(chromosome, items, capacity):
 
     return bins
 
-
+# fitness function: scores a packing (higher = better)
 def calculate_fitness(bins, items, capacity):
     
     if capacity <= 0:
@@ -69,7 +71,7 @@ def calculate_fitness(bins, items, capacity):
 
     return total_fitness / len(bins)
 
-
+# initial_population: random permutations of the item indices
 def initial_population(n_items, pop_size):
     population = []
     for _ in range(pop_size):
@@ -78,13 +80,13 @@ def initial_population(n_items, pop_size):
         population.append(chromosome)
     return population
 
-
+# tournament selection
 def tournament(population, fitnesses, k=3):
     winner = max(random.sample(range(len(population)), k), key=lambda i: fitnesses[i])
     return population[winner][:]
 
 
-
+# order crossover
 def order_crossover(parent1, parent2):
     a, b = sorted(random.sample(range(len(parent1)), 2))
     middle = parent1[a:b + 1]
@@ -92,7 +94,7 @@ def order_crossover(parent1, parent2):
     return rest[:a] + middle + rest[a:]
 
 
-
+# insertion mutation
 def insertion_mutation(chromosome, rate):
     chromosome = chromosome[:]
     if random.random() < rate:
@@ -100,30 +102,32 @@ def insertion_mutation(chromosome, rate):
         chromosome.insert(j, chromosome.pop(i))
     return chromosome
 
-
+# elitism helper: returns copies of the "count" best individuals
 def elites(population, fitnesses, count):
     order = sorted(range(len(population)), key=lambda i: fitnesses[i], reverse=True)
     return [population[i][:] for i in order[:count]]
 
 
-
+# evaluation: decode a chromosome then score it
 def evaluate(chromosome, items, capacity):
     bins = decode_chromosome(chromosome, items, capacity)
     return calculate_fitness(bins, items, capacity), bins
 
-
+# lower bound: theoretical minimum number of bins
 def lower_bound(items, capacity):
     return math.ceil(sum(items) / capacity)
 
-
+# main genetic algorithm function
 def run_genetic_algorithm(items, capacity, pop_size=50, generations=200, mutation_rate=0.15,
                           tournament_size=3, elite_count=25,
-                          survivors="replace_worst", patience=50, seed=None):
+                          patience=50, seed=None):
     
+    # makes the randomness repeatable, so we can test and compare runs fairly
     if seed is not None:
         random.seed(seed)
     start = time.perf_counter()
 
+    # makes one child
     def make_child(population, fitnesses):
 
         parent1 = tournament(
@@ -144,52 +148,49 @@ def run_genetic_algorithm(items, capacity, pop_size=50, generations=200, mutatio
 
         return child
 
+    # start with 50 random packing orders
     population = initial_population(len(items), pop_size)
     reached_at = None
-    best_fitness, best_bins, history, stall = -1, None, [], 0
+    best_fitness, best_bins, history = -1, None, []
 
     for generation in range(generations + 1):
+        # score everyone in the current population
         fitnesses = [evaluate(c, items, capacity)[0] for c in population]
+
+        # if this is the best so far, update the record
         top = max(range(pop_size), key=lambda i: fitnesses[i])
         if fitnesses[top] > best_fitness:
             best_fitness, best_bins = evaluate(population[top], items, capacity)
-            stall = 0
-        else:
-            stall += 1
         history.append(best_fitness)
+
+        # note the first generation that hits the minimum possible number of bins
         if reached_at is None and len(best_bins) == lower_bound(items, capacity):
             reached_at = generation
 
+        # every 50 generations, check if the best fitness improved since the last check
         stuck = (patience is not None and generation > 0 and generation % patience == 0
                  and history[generation] <= history[generation - patience])
 
+        # stop if no improvement or max generations reached
         limit = generation == generations
         if stuck or limit:
             reason = "no improvement" if stuck else "maximum generations"
             break
 
-        if survivors == "replace_worst":
-            children = [make_child(population, fitnesses) for _ in range(pop_size)]
-            child_fitnesses = [evaluate(c, items, capacity)[0] for c in children]
-            keep = elite_count
-            
+        # make 50 children from the current population
+        children = [make_child(population, fitnesses) for _ in range(pop_size)]
+        child_fitnesses = [evaluate(c, items, capacity)[0] for c in children]
+        keep = elite_count
+        
 
-            new_population = (elites(population, fitnesses, keep)
-                              + elites(children, child_fitnesses, pop_size - keep))
-        elif survivors == "generational":
-            new_population = elites(population, fitnesses, elite_count)
-            while len(new_population) < pop_size:
-                new_population.append(make_child(population, fitnesses))
-        else:
-            children = [make_child(population, fitnesses) for _ in range(pop_size)]
-            pool_fitness = fitnesses + [evaluate(c, items, capacity)[0] for c in children]
-            new_population = elites(population + children, pool_fitness, pop_size)
+        # next generation = best 25 parents + best 25 children
+        new_population = (elites(population, fitnesses, keep)
+                          + elites(children, child_fitnesses, pop_size - keep))
         population = new_population
 
+    # send back everything about the run
     return {"reached_at": reached_at, "best_bins": best_bins, "num_bins": len(best_bins), "best_fitness": best_fitness,
             "history": history, "generations": generation, "stopped_by": reason, "time": time.perf_counter() - start}
-
-
 
 if __name__ == "__main__":
     rng = random.Random(1)
