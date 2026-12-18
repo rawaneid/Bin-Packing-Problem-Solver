@@ -12,6 +12,7 @@ import pandas as pd
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "genetic_algorithm"))
 
 from genetic_algorithm import lower_bound
+from memetic_algorithm import run_memetic_algorithm
     
 #Define project paths 
 HERE = os.path.dirname(os.path.abspath(__file__))
