@@ -1,4 +1,4 @@
-"""The unified interface: an algorithm is a name, a list of real parameters and one runner function."""
+# The unified interface: an algorithm is a name, a list of real parameters and one runner function.
 from __future__ import annotations
 
 import inspect
@@ -8,7 +8,7 @@ from typing import Any, Callable, Optional
 
 @dataclass(frozen=True)
 class ParamSpec:
-    """One parameter of the real implementation. The UI builds its widgets from these."""
+    # one parameter of the real implementation; the UI builds its widgets from these
     key: str                      # must equal the keyword argument of the real function
     label: str
     kind: str                     # int | float | bool | choice | optional_int | optional_float
@@ -42,9 +42,9 @@ class AlgorithmSpec:
 
 
 class AlgorithmUnavailable(RuntimeError):
-    """Raised when someone tries to run an algorithm that is not connected yet."""
+    # raised when someone tries to run an algorithm that is not connected yet
 
 
 def default_of(func, name):
-    """Default value of a keyword argument of the team's real function, so the GUI never repeats it."""
+    # default of a keyword argument of the team's real function, so the GUI never repeats it
     return inspect.signature(func).parameters[name].default
