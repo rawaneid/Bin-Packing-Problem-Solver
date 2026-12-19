@@ -1,8 +1,10 @@
+# Runs the Backtracking solver on example cases and prints the results.
+
 import random
 from core import run_algorithm
 from backtracking.solver import backtracking
 
-
+# Prints one result: the bins and their loads, the totals, and the search info.
 def show(result, stats):
     print("Algorithm:", result["name"])
     for i, b in enumerate(result["bins"], 1):
@@ -15,7 +17,8 @@ def show(result, stats):
     print("Time: %.6f seconds" % result["time"])
     print("-" * 50)
 
-
+# Runs the solver on one case and prints it.
+# kwargs go to the solver (use_pruning, time_limit); returns the result and the search info.
 def run_case(title, items, capacity, **kwargs):
     stats = {}
     print("Case:", title)
@@ -24,7 +27,7 @@ def run_case(title, items, capacity, **kwargs):
     show(result, stats)
     return result, stats
 
-
+# Runs the same case with and without pruning, to see how many nodes pruning saves.
 def compare_pruning(title, items, capacity):
     print("Pruning comparison:", title)
     _, with_pruning = run_case("with pruning", items, capacity, use_pruning=True)
@@ -33,7 +36,8 @@ def compare_pruning(title, items, capacity):
     print("Nodes without pruning:", without_pruning["nodes"])
     print("=" * 50)
 
-
+# Checks random cases (200 by default): the solution must be valid, never below the lower bound,
+# and pruning must not change the number of bins.
 def random_validation(trials=200):
     random.seed(1)
     for _ in range(trials):
