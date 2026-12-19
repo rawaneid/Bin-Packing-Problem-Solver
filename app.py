@@ -1,7 +1,6 @@
-"""Bin Packing Solver: Backtracking, Genetic and Memetic algorithms.
+# Bin Packing Solver: Backtracking, Genetic and Memetic algorithms.
+#Run with: streamlit run app.py
 
-Run with:  streamlit run app.py
-"""
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
@@ -29,7 +28,7 @@ def load_example():
 
 
 def settings(spec):
-    """Widgets for one algorithm, built from its parameter list."""
+    # widgets for one algorithm, built from its parameter list
     values = {}
     for p in spec.params:
         key = f"{spec.key}.{p.key}"
@@ -63,7 +62,7 @@ def run(keys):
 
 
 def current_results():
-    """Only results that belong to the problem now in the sidebar."""
+    # only results that belong to the problem now in the sidebar
     return {k: r for k, r in st.session_state["results"].items() if (r.items, r.capacity) == (items, capacity)}
 
 
