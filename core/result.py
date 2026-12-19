@@ -43,7 +43,7 @@ class SolverResult:
         return self.num_bins - self.lower_bound
 
     def bin_rows(self):
-        """One dict per bin: used by the table, the CSV export and the report."""
+        # one dict per bin, used by the table, the CSV export and the report
         return [
             {
                 "Bin": i,
@@ -64,11 +64,9 @@ class SolverResult:
 
 def build_result(key, label, items, capacity, bins, elapsed, params, *, fitness=None, history=None,
                  proven_optimal=False, proof_note="", extras=None, bin_indices=None):
-    """Validate a raw solution and wrap it in a SolverResult.
-
-    bin_indices: optional bins expressed as item *indices* (Memetic returns these); when given,
-    every index 0..n-1 must appear exactly once.
-    """
+                     
+    # checks the raw solution and wraps it in a SolverResult
+    # bin_indices (GA and Memetic give these): every index 0..n-1 must appear exactly once
     errors = validate_solution(bins, items, capacity)
     if bin_indices is not None:
         flat = sorted(i for b in bin_indices for i in b)
