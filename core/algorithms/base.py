@@ -43,6 +43,7 @@ class AlgorithmSpec:
 
 class AlgorithmUnavailable(RuntimeError):
     # raised when someone tries to run an algorithm that is not connected yet
+    pass
 
 
 def default_of(func, name):
