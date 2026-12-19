@@ -10,7 +10,7 @@ from numbers import Integral
 
 # INPUT
 def parse_items(text: str) -> list[int]:
-    """Turn '4, 3, 5\n2 1' into [4, 3, 5, 2, 1]. Raises ValueError with a clear message."""
+    # turns text like "4, 3, 5" into a list of ints; bad input raises ValueError
     tokens = [t for t in re.split(r"[,\s;]+", text.strip()) if t]
     if not tokens:
         raise ValueError("Enter at least one item size.")
@@ -27,7 +27,7 @@ def parse_items(text: str) -> list[int]:
 
 
 def validate_problem(items, capacity) -> None:
-    """Raise ValueError if (items, capacity) is not a valid Bin Packing instance."""
+    # raises ValueError if the items or the capacity are not a valid instance
     if isinstance(capacity, bool) or not isinstance(capacity, Integral):
         raise ValueError("Bin capacity must be a whole number.")
     if capacity <= 0:
@@ -48,16 +48,13 @@ def validate_problem(items, capacity) -> None:
 
 # BOUNDS
 def lower_bound(items, capacity) -> int:
-    """Simple lower bound: ceil(total size / capacity)."""
+    # simple lower bound: ceil(total size / capacity)
     return -(-sum(items) // capacity)
 
 
 def best_lower_bound(items, capacity) -> int:
-    """max(simple bound, Martello-Toth L2 bound from the Backtracking team's solver).
-
-    Both are valid lower bounds on the optimal number of bins, so the maximum is too.
-    The import is lazy so `core` never depends on `backtracking` at import time.
-    """
+    # best of the simple bound and the L2 bound from the Backtracking solver
+    # the import is inside the function so core doesn't depend on backtracking at import time
     simple = lower_bound(items, capacity)
     try:
         from backtracking.solver import lower_bound_l2
@@ -68,11 +65,8 @@ def best_lower_bound(items, capacity) -> int:
 
 # SOLUTION
 def validate_solution(bins, items, capacity) -> list[str]:
-    """Return a list of problems (empty list == valid solution).
-
-    Checks: no empty bin, no bin over capacity, every item used exactly once
-    (compared as a multiset of sizes, because different items can share a size).
-    """
+    # returns a list of problems (empty list = valid solution)
+    # checks: no empty bin, no bin over capacity, every item used exactly once
     errors = []
     for number, content in enumerate(bins, start=1):
         if not content:
@@ -93,7 +87,7 @@ def validate_solution(bins, items, capacity) -> list[str]:
 
 
 def utilization(bins, capacity) -> float:
-    """Average bin fill in percent: total size / (number of bins * capacity) * 100."""
+    # average bin fill in percent
     if not bins:
         return 0.0
     return sum(sum(content) for content in bins) / (len(bins) * capacity) * 100
