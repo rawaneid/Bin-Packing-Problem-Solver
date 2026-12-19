@@ -1,4 +1,4 @@
-"""Adapter: backtracking/solver.py -> unified interface. The solver itself is not modified."""
+# Adapter: connects backtracking/solver.py to the shared interface (the solver is not modified).
 import time
 
 from ..result import build_result
