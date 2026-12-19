@@ -1,9 +1,7 @@
-"""One result format for every algorithm.
+#One result format for every algorith
+#adapters pass the raw output, and build_result does the same checks for all, so the UI never needs to know which algorithm ran.
 
-Each adapter only collects the raw output of its algorithm; `build_result` then does the
-same checks for all of them (validity, lower bound, optimal-vs-feasible), so the UI and the
-comparison never have to know which algorithm produced a result.
-"""
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
