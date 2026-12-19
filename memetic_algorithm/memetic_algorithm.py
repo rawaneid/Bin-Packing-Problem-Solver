@@ -33,7 +33,7 @@ def run_memetic_algorithm(items, capacity, pop_size=50, generations=100, mutatio
 
     # INITIALIZE THE POPULATION
     population = initial_population(len(items), pop_size)
-    best_fitness, best_bins, history, stall = -1, None, [], 0
+    best_fitness, best_bins, history = -1, None, []
 
 
     # MAIN GENERATION LOOP
@@ -49,38 +49,31 @@ def run_memetic_algorithm(items, capacity, pop_size=50, generations=100, mutatio
         # UPDATE THE BEST SOLUTION
         if fitnesses[top] > best_fitness:
             best_fitness, best_bins = evaluate(population[top], items, capacity)
-            stall = 0
-        else:
-            stall += 1
 
         # Store the best fitness.
         history.append(best_fitness)
 
 
-        # TERMINATION CONDITION
-        if generation == generations or (patience is not None and stall >= patience):
+        # TERMINATION CONDITION: every `patience` generations, check if the best fitness improved since the last check
+        stuck = (patience is not None and generation > 0 and generation % patience == 0
+                 and history[generation] <= history[generation - patience])
+        if stuck or generation == generations:
             break
 
 
-        # GENERATIONAL SURVIVOR SELECTION
-        new_population = elites(population, fitnesses, elite_count)
-
-        while len(new_population) < pop_size:
-
-            # Generate a child using GA operators.
+        # make pop_size children, each improved by local search
+        children = []
+        for _ in range(pop_size):
             child = make_child(population, fitnesses, tournament_size, mutation_rate)
-
-            # Apply Local Search if enabled.
             if use_local_search:
                 child = local_search(child, items, capacity, ls_attempts)
-
-            # Add the child to the new population.
-            new_population.append(child)
-
+            children.append(child)
+        child_fitnesses = [evaluate(c, items, capacity)[0] for c in children]
 
         # UPDATE THE POPULATION
-        population = new_population
-
+        population = (elites(population, fitnesses, elite_count)
+                      + elites(children, child_fitnesses, pop_size - elite_count))
+        
 
     # RETURN FINAL RESULTS
     return {
