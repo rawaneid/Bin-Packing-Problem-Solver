@@ -1,8 +1,6 @@
-"""Problem definition helpers shared by every algorithm.
+# Helpers shared by every algorithm.
+# They only know what a problem (items + capacity) and a solution (a list of bins) are.
 
-Nothing in this file is specific to Backtracking, GA or MA: it only knows what a
-Bin Packing *problem* (items + capacity) and a *solution* (a list of bins) are.
-"""
 from __future__ import annotations
 
 import re
@@ -10,7 +8,7 @@ from collections import Counter
 from numbers import Integral
 
 
-# ----------------------------------------------------------------- input ----
+# INPUT
 def parse_items(text: str) -> list[int]:
     """Turn '4, 3, 5\n2 1' into [4, 3, 5, 2, 1]. Raises ValueError with a clear message."""
     tokens = [t for t in re.split(r"[,\s;]+", text.strip()) if t]
@@ -48,7 +46,7 @@ def validate_problem(items, capacity) -> None:
             )
 
 
-# ---------------------------------------------------------------- bounds ----
+# BOUNDS
 def lower_bound(items, capacity) -> int:
     """Simple lower bound: ceil(total size / capacity)."""
     return -(-sum(items) // capacity)
@@ -68,7 +66,7 @@ def best_lower_bound(items, capacity) -> int:
     return max(simple, lower_bound_l2(list(items), capacity))
 
 
-# -------------------------------------------------------------- solution ----
+# SOLUTION
 def validate_solution(bins, items, capacity) -> list[str]:
     """Return a list of problems (empty list == valid solution).
 
