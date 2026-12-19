@@ -1,14 +1,7 @@
-"""Legacy helper used by the Backtracking team's tests and notebooks.
+# Helper for the Backtracking's tests and notebooks (the original file was never committed).
+# run_algorithm(name, func, items, capacity, **kwargs) returns a dict with: name, bins, bins_count, lower_bound, utilization (%), valid, time
+#Bad input raises ValueError
 
-backtracking/solver.py, test_solver.py, optimal_test.py and both notebooks do
-`from core import run_algorithm, lower_bound`, but that module was never committed.
-This file re-creates it from how it is used there:
-
-    run_algorithm(name, func, items, capacity, **kwargs) -> dict with the keys
-    name, bins, bins_count, lower_bound, utilization (percent), valid, time
-
-and invalid inputs raise ValueError.
-"""
 import time
 
 from .problem import lower_bound, utilization, validate_problem, validate_solution
