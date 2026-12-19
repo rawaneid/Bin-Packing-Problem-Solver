@@ -1,8 +1,6 @@
-"""Adapter: genetic_algorithm/genetic_algorithm.py -> unified interface. The GA code is not modified.
-
-run_genetic_algorithm returns bins made of item *indices*; the adapter converts them to item sizes
-for the shared format and keeps the indices so build_result can verify every item is used once.
-"""
+# Adapter: connects genetic_algorithm.py to the shared interface.
+# The GA returns bins of item indices; here they are turned into item sizes
+# The indices are kept so build_result can check every item is used once.
 from pathlib import Path
 
 from ..loaders import load_flat_module
