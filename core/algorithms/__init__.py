@@ -1,4 +1,4 @@
-"""Algorithm registry: the only place the UI looks at to know what can be run."""
+# Algorithm registry: the only place the UI looks at to know what can be run.
 from . import backtracking_algo, genetic_algo, memetic_algo
 from .base import AlgorithmSpec, AlgorithmUnavailable, ParamSpec  # noqa: F401
 from ..problem import validate_problem
@@ -12,7 +12,7 @@ def get_algorithm(key):
 
 
 def solve(key, items, capacity, params=None):
-    """Validate the problem, fill in default parameters, run the algorithm, return a SolverResult."""
+    # validates the problem, fills in default params, runs the algorithm, returns a SolverResult
     spec = ALGORITHMS[key]
     if not spec.available:
         raise AlgorithmUnavailable(spec.unavailable_reason)
