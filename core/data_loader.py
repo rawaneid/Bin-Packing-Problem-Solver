@@ -1,4 +1,4 @@
-"""Load the official test cases from data/*.csv (columns: instance_id, bin_capacity, item_count, items)."""
+# Loads the test cases from data/*.csv (instance_id, bin_capacity, item_count, items)
 import ast
 import csv
 from pathlib import Path
@@ -12,7 +12,7 @@ def available_datasets():
 
 
 def load_instances(name):
-    """Return [{'id', 'capacity', 'items'}, ...]. Raises ValueError if a row is inconsistent."""
+    # returns a list of {'id', 'capacity', 'items'}; raises ValueError if a row has the wrong item count
     path = DATA_DIR / f"{name}_instances.csv"
     instances = []
     with open(path, newline="", encoding="utf-8") as handle:
