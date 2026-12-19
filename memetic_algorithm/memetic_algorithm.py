@@ -20,6 +20,8 @@ def evaluate(chromosome, items, capacity):
 
 
 # The main Memetic Algorithm function.
+# Defaults are small so demo runs finish quickly and we see the memetic work sooner (local search is slow).
+# To compare with the GA, we set the same settings in the GUI.
 def run_memetic_algorithm(items, capacity, pop_size=50, generations=100, mutation_rate=0.15,
                           tournament_size=3, elite_count=2, use_local_search=True, ls_attempts=20,
                           patience=None, seed=None):
