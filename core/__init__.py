@@ -1,8 +1,7 @@
-"""Shared building blocks of the Bin Packing project.
+# Shared building blocks of the Bin Packing project.
+# Keep this file light: backtracking/solver.py does `from core import lower_bound`,
+# so importing core must never import an algorithm package.
 
-Keep this file light: backtracking/solver.py does `from core import lower_bound`,
-so importing `core` must never import an algorithm package.
-"""
 from .problem import (  # noqa: F401
     best_lower_bound,
     lower_bound,
