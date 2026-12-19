@@ -30,8 +30,8 @@ def run(items, capacity, params):
     p = params
     if len(items) < 2:
         raise ValueError("The Genetic Algorithm needs at least 2 items (its crossover and mutation pick two positions).")
-    if p["elite_count"] > p["pop_size"]:
-        raise ValueError("Elite Count cannot exceed Population Size.")
+    if p["elite_count"] >= p["pop_size"]: # elite_count must be below pop_size, or no children survive
+        raise ValueError("Elite Count must be smaller than Population Size.")
     if p["tournament_size"] > p["pop_size"]:
         raise ValueError("Tournament Size cannot exceed Population Size.")
 
