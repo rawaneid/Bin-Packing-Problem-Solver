@@ -1,8 +1,10 @@
+# Tests for the Backtracking solver.
+
 import random
 from core import run_algorithm
 from backtracking.solver import backtracking
 
-
+# Test 1: small cases where we already know the right answer.
 def check_known_cases():
     cases = [
         ("PDF example", [4, 3, 5, 4, 1, 2, 4], 8, 3),
@@ -19,7 +21,7 @@ def check_known_cases():
               "| lower bound:", result["lower_bound"], "| OK:", ok)
         assert ok
 
-
+# Test 2: random cases, we only check that the solution is correct.
 def check_random_validity(trials=300):
     random.seed(7)
     for _ in range(trials):
